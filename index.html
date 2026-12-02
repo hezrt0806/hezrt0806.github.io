@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Name</title>
+    <meta name="author" content="Name">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" type="text/css" href="stylesheet.css">
+  </head>
+
+  <body>
+    <main class="page">
+      <header class="bio">
+        <div class="bio-text">
+          <h1 class="name">Name</h1>
+          <p>
+            Short bio.
+          </p>
+          <p class="bio-links">
+            <a href="mailto:">Email</a> &nbsp;/&nbsp;
+            <a href="https://github.com/">GitHub</a>
+          </p>
+        </div>
+        <div class="bio-photo">
+          <a href="images/photo.jpg"><img src="images/photo.jpg" alt="Name" width="405" height="405"></a>
+        </div>
+      </header>
+
+      <section class="section-header">
+        <h2>Research</h2>
+        <p>
+          Research interests.
+        </p>
+      </section>
+
+      <section class="papers">
+      <article class="paper">
+        <div class="paper-media">
+          <div class="one">
+            <div class="two">
+              <video muted loop playsinline preload="none">
+                <source src="images/paper.mp4" type="video/mp4">
+              </video>
+            </div>
+            <img src="images/paper.jpg" alt="Paper title" width="160" height="160">
+          </div>
+        </div>
+        <div class="paper-info">
+          <a href="#" class="papertitle">Paper Title</a>
+          <div class="paper-authors"><strong>Name</strong></div>
+          <div class="paper-venue"><em>arXiv</em>, 2026</div>
+          <div class="paper-links"><a href="#">project page</a> / <a href="#">arXiv</a></div>
+          <p class="paper-desc">One-sentence description.</p>
+        </div>
+      </article>
+      </section>
+
+      <footer class="site-footer">
+        <p>
+          Feel free to steal this website's <a href="https://github.com/jonbarron/jonbarron.github.io">source code</a>, or check out <a href="https://leonidk.com/">Leonid Keselman</a>'s <a href="https://github.com/leonidk/new_website">Jekyll fork</a>.
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      document.querySelectorAll('.paper').forEach(function(card) {
+        var thumb = card.querySelector('.one');
+        if (!thumb) return;
+        var video = thumb.querySelector('.two video');
+        if (video && window.matchMedia('(hover: hover)').matches) {
+          card.addEventListener('mouseenter', function() { video.play().catch(function() {}); });
+          card.addEventListener('mouseleave', function() { video.pause(); });
+        }
+        var moved = false;
+        thumb.addEventListener('touchstart', function() { moved = false; }, {passive: true});
+        thumb.addEventListener('touchmove', function() { moved = true; }, {passive: true});
+        thumb.addEventListener('touchend', function() {
+          if (moved) return;
+          var active = !card.classList.contains('hover-active');
+          document.querySelectorAll('.paper.hover-active').forEach(function(other) {
+            other.classList.remove('hover-active');
+            var ov = other.querySelector('.two video');
+            if (ov) ov.pause();
+          });
+          if (active) {
+            card.classList.add('hover-active');
+            if (video) video.play().catch(function() {});
+          }
+        }, {passive: true});
+      });
+    </script>
+  </body>
+</html>
