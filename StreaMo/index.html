@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreaMo: Streaming Scene-Aligned Human Motion Reconstruction from Monocular Video</title>
+  <meta name="description" content="StreaMo is an online feed-forward method for reconstructing world-grounded human motion from streaming monocular videos.">
+  <meta name="keywords" content="StreaMo, human motion reconstruction, world-grounded human motion, streaming, monocular video">
+  <meta property="og:title" content="StreaMo: Streaming Scene-Aligned Human Motion Reconstruction from Monocular Video">
+  <meta property="og:description" content="An online feed-forward method for reconstructing world-grounded human motion from streaming monocular videos.">
+  <meta property="og:image" content="https://hezrt0806.github.io/StreaMo/static/images/teaser.jpg">
+  <meta property="og:url" content="https://hezrt0806.github.io/StreaMo/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css?v=20261211h">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">StreaMo: Streaming Scene-Aligned Human Motion Reconstruction from Monocular Video</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="../">Hezrt Heartfilia</a></span>
+          </div>
+          <div class="publication-links">
+            <span class="link-block">
+              <a href="../files/papers/StreaMo.pdf" class="button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Paper</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark is-static-soon" title="Coming soon">
+                <span class="icon"><i class="ai ai-arxiv"></i></span>
+                <span>arXiv (soon)</span>
+              </span>
+            </span>
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark is-static-soon" title="Coming soon">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (soon)</span>
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="teaser-labels"><span>StreaMo (Ours)</span><span>Human3R</span></div>
+      <video class="teaser-video" autoplay muted loop playsinline preload="auto" poster="static/images/teaser_poster.jpg?v=20261210h" width="1280" height="480" aria-label="StreaMo and Human3R reconstruct the same skateboarding video, with the scene built up as the video streams">
+        <source src="static/videos/teaser.mp4?v=20261210h" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column abstract-column">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            We present StreaMo, an online feed-forward method for reconstructing world-grounded human motion from
+            streaming monocular videos. Unified models regress the body jointly with the scene frame by frame, whereas
+            modular methods lift the body with a separately estimated camera and leave it uncoupled from the
+            reconstructed scene. StreaMo instead estimates human motion with a causal regression module, reconstructs the
+            camera and the scene with a frozen 4D reconstruction foundation model, and couples the body with the scene
+            reconstructed at the same frame. The challenge lies in this coupling: once lifted into the world, the body is
+            misaligned with the reconstructed scene by a slowly varying depth scale and is corrupted by noise that changes
+            from frame to frame. StreaMo resolves both with a slow-fast coupling, in which a training-free depth alignment
+            matches the depth of the body to the scene with a causal running median, while a learned causal refinement
+            module removes the frame-to-frame noise. The result is smooth and coherent human motion aligned with the
+            reconstructed scene, obtained without ground-truth inputs or future frames, at a small cost in world-frame
+            accuracy compared with lifting the body directly. Experiments on EMDB and RICH show that StreaMo achieves
+            state-of-the-art or competitive performance among both offline and online methods at a competitive inference
+            speed. We believe that StreaMo can act as a modular baseline for online world-grounded human motion
+            reconstruction.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Scene-Aligned Human Motion Reconstruction</h2>
+    <div class="content has-text-centered">
+      <p>Given a monocular video, StreaMo reconstructs world-grounded human motion aligned with the reconstructed scene,
+        frame by frame and without ground-truth inputs. The videos below show 3DPW and EMDB sequences and in-the-wild videos.</p>
+    </div>
+    <div id="gallery-app">
+      <video class="vsgt-video" autoplay muted loop playsinline preload="auto" width="960" height="540" poster="static/images/gallery/fencing.jpg?v=20261211b" aria-label="StreaMo on 3DPW and EMDB sequences and in-the-wild videos">
+        <source src="static/videos/gallery/fencing.mp4?v=20261211b" type="video/mp4">
+      </video>
+      <div class="vsgt-thumbs">
+        <button type="button" class="vsgt-thumb is-active" aria-pressed="true" data-video="static/videos/gallery/fencing.mp4?v=20261211b" data-poster="static/images/gallery/fencing.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_fencing.jpg" alt="Input video of a person fencing on a lawn" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/weekly_market.mp4?v=20261211b" data-poster="static/images/gallery/weekly_market.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_weekly_market.jpg" alt="Input video of a person shopping at a street market" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/window_shopping.mp4?v=20261211b" data-poster="static/images/gallery/window_shopping.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_window_shopping.jpg" alt="Input video of a person walking past shop windows" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/basketball.mp4?v=20261211b" data-poster="static/images/gallery/basketball.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_basketball.jpg" alt="Input video of a person dribbling a basketball in a courtyard" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/warm_welcome.mp4?v=20261211b" data-poster="static/images/gallery/warm_welcome.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_warm_welcome.jpg" alt="Input video of two people greeting each other on a street" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/long_walk.mp4?v=20261211b" data-poster="static/images/gallery/long_walk.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_long_walk.jpg" alt="Input video of a person walking a long route through a town" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/hammock.mp4?v=20261211b" data-poster="static/images/gallery/hammock.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_hammock.jpg" alt="Input video of a person lying in a hammock" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/sitting.mp4?v=20261211b" data-poster="static/images/gallery/sitting.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_sitting.jpg" alt="Input video of a person sitting on benches in a square" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/workout.mp4?v=20261211b" data-poster="static/images/gallery/workout.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_workout.jpg" alt="Input video of a person exercising on a park bench" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/bench_walk.mp4?v=20261211b" data-poster="static/images/gallery/bench_walk.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_bench_walk.jpg" alt="Input video of a person lying on a bench and then walking" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/dancing.mp4?v=20261211b" data-poster="static/images/gallery/dancing.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_dancing.jpg" alt="Input video of a person dancing in front of a graffiti wall" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/street_walk.mp4?v=20261211b" data-poster="static/images/gallery/street_walk.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_street_walk.jpg" alt="Input video of a person walking past shops and parked cars" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/jungle_trailing.mp4?v=20261211b" data-poster="static/images/gallery/jungle_trailing.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_jungle_trailing.jpg" alt="Input video of a person walking on a forest trail" width="240" height="168" loading="lazy">
+        </button>
+        <button type="button" class="vsgt-thumb" aria-pressed="false" data-video="static/videos/gallery/room_dance.mp4?v=20261211b" data-poster="static/images/gallery/room_dance.jpg?v=20261211b">
+          <img src="static/images/gallery/thumb_room_dance.jpg" alt="Input video of a person dancing in a room with a round stained-glass window" width="240" height="168" loading="lazy">
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method Overview</h2>
+    <img class="method-figure" src="static/images/overview.jpg" alt="Overview of the StreaMo pipeline" width="2000" height="1115" loading="lazy">
+    <div class="content method-steps">
+      <p>Input: a streaming monocular video. Output: world-grounded human motion aligned with the reconstructed scene.</p>
+      <p>1) The camera-coordinate human branch estimates the body in camera coordinates with a causal regression module,
+        which attends to the past 120 frames through a key-value cache.</p>
+      <p>2) CUT3R, a frozen 4D reconstruction foundation model, estimates the camera pose and a metric-scale point map of
+        the scene.</p>
+      <p>3) The training-free depth alignment matches the depth of the body to the point map with a running median over
+        all past frames, and the camera pose lifts the aligned body into world coordinates.</p>
+      <p>4) The causal refinement module removes the frame-to-frame noise of the lifted motion over the past 120 frames.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container cmp-container">
+    <h2 class="title is-3 has-text-centered">Interactive Comparison</h2>
+    <div id="compare-app" data-base="static/viser">
+      <div class="cmp-tabs"></div>
+      <div class="cmp-stage">
+        <div class="cmp-panel cmp-input">
+          <div class="cmp-title">Input Video</div>
+          <div class="cmp-view"><video class="cmp-video" muted loop playsinline preload="auto"></video></div>
+        </div>
+        <div class="cmp-panel" data-method="streammo">
+          <div class="cmp-title">StreaMo (Ours)</div>
+          <div class="cmp-view"><iframe title="StreaMo (Ours)" loading="lazy"></iframe></div>
+        </div>
+        <div class="cmp-panel" data-method="human3r">
+          <div class="cmp-title">Human3R</div>
+          <div class="cmp-view"><iframe title="Human3R" loading="lazy"></iframe></div>
+        </div>
+        <div class="cmp-status">Loading…</div>
+      </div>
+      <div class="cmp-controls">
+        <button type="button" class="button is-small is-dark is-rounded cmp-play">Play</button>
+        <input type="range" class="cmp-slider" min="0" max="0" value="0" aria-label="Frame">
+        <span class="cmp-frame">0 / 0</span>
+        <select class="cmp-speed" aria-label="Playback speed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+        </select>
+        <label><input type="checkbox" class="cmp-follow" checked> Follow</label>
+        <button type="button" class="button is-small is-rounded cmp-reset">Reset view</button>
+      </div>
+      <p class="cmp-help">Drag to rotate, right-drag to pan, scroll to zoom, W/A/S/D/Q/E to move.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">World-Grounded Human Motion</h2>
+    <div class="content has-text-centered section-intro">
+      <p>We compare StreaMo with offline, unified, and World-HMR methods on EMDB-2 and RICH. Without ground-truth inputs,
+        StreaMo is more accurate than Human3R on both datasets.</p>
+    </div>
+    <p class="table-caption">
+      Coupled: the body is aligned with the reconstructed scene. Errors in mm, RTE in %, Jitter in 10&nbsp;m/s<sup>3</sup>.
+      <strong>Bold</strong> and <u>underlined</u>: best and second best within each category.
+    </p>
+    <div class="table-wrap">
+      <table class="result-table tab-world">
+        <thead>
+          <tr>
+            <th rowspan="2" class="name br">Methods</th>
+            <th rowspan="2">Scene</th>
+            <th rowspan="2">Coupled</th>
+            <th rowspan="2" class="br">Online</th>
+            <th colspan="5" class="group br">EMDB-2 (24)</th>
+            <th colspan="5" class="group">RICH (24)</th>
+          </tr>
+          <tr>
+            <th>WA-MPJPE&darr;</th><th>W-MPJPE&darr;</th><th>RTE&darr;</th><th>Jitter&darr;</th><th class="br">FS&darr;</th>
+            <th>WA-MPJPE&darr;</th><th>W-MPJPE&darr;</th><th>RTE&darr;</th><th>Jitter&darr;</th><th>FS&darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><td colspan="14" class="c-offline"><i>Offline</i></td></tr>
+          <tr><td>SLAHMR</td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td>326.9</td><td>776.1</td><td>10.2</td><td>31.3</td><td>14.5</td><td><u class="c-offline">98.1</u></td><td>186.4</td><td>28.9</td><td><u class="c-offline">34.3</u></td><td><u class="c-offline">5.1</u></td></tr>
+          <tr><td>TRAM</td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td>76.4</td><td>222.4</td><td>1.4</td><td>18.1</td><td><u class="c-offline">11.0</u></td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>DuoMo</td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><b class="c-offline">67.6</b></td><td><b class="c-offline">171.6</b></td><td><b class="c-offline">1.2</b></td><td><b class="c-offline">8.7</b></td><td><b class="c-offline">3.7</b></td><td><b class="c-offline">53.6</b></td><td><b class="c-offline">80.8</b></td><td><b class="c-offline">1.3</b></td><td><b class="c-offline">5.3</b></td><td><b class="c-offline">3.1</b></td></tr>
+          <tr><td>JOSH</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="x">&#10007;</span></td><td><u class="c-offline">68.9</u></td><td><u class="c-offline">174.7</u></td><td><u class="c-offline">1.3</u></td><td><u class="c-offline">9.1</u></td><td>12.1</td><td>102.6</td><td><u class="c-offline">184.3</u></td><td><u class="c-offline">3.4</u></td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr class="grp"><td colspan="14" class="c-unified"><i>Unified</i></td></tr>
+          <tr><td>JOSH3R</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td>220.0</td><td>661.7</td><td>13.1</td><td>&ndash;</td><td>&ndash;</td><td>190.4</td><td>334.9</td><td>6.3</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>UniSH</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="x">&#10007;</span></td><td>118.5</td><td><u class="c-unified">270.1</u></td><td>5.8</td><td>&ndash;</td><td>&ndash;</td><td>118.1</td><td>183.2</td><td>4.8</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>SHOW</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="x">&#10007;</span></td><td><b class="c-unified">109.1</b></td><td><b class="c-unified">262.3</b></td><td><b class="c-unified">2.1</b></td><td>&ndash;</td><td>&ndash;</td><td><u class="c-unified">107.3</u></td><td><u class="c-unified">172.7</u></td><td><u class="c-unified">2.2</u></td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>Human3R</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td>116.8</td><td>283.8</td><td><u class="c-unified">2.2</u></td><td>238.2</td><td>32.7</td><td>120.5</td><td>203.4</td><td>3.4</td><td><b class="c-unified">168.2</b></td><td><b class="c-unified">25.8</b></td></tr>
+          <tr><td>UniCon3R</td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><u class="c-unified">113.7</u></td><td>285.6</td><td>2.3</td><td>&ndash;</td><td>&ndash;</td><td><b class="c-unified">81.5</b></td><td><b class="c-unified">129.8</b></td><td><b class="c-unified">1.7</b></td><td><u class="c-unified">221.4</u></td><td><u class="c-unified">31.5</u></td></tr>
+          <tr class="grp"><td colspan="14" class="c-online"><i>World-HMR</i></td></tr>
+          <tr><td>WHAM</td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td>135.6</td><td>354.8</td><td>6.0</td><td><u class="c-online">22.5</u></td><td><u class="c-online">4.4</u></td><td>109.9</td><td>184.6</td><td>4.1</td><td><u class="c-online">19.7</u></td><td><u class="c-online">3.3</u></td></tr>
+          <tr><td>GVHMR</td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td><span class="x">&#10007;</span></td><td>111.0</td><td><u class="c-online">276.5</u></td><td><b class="c-online">2.0</b></td><td><b class="c-online">16.7</b></td><td><b class="c-online">3.5</b></td><td><b class="c-online">78.8</b></td><td><b class="c-online">126.3</b></td><td><b class="c-online">2.4</b></td><td><b class="c-online">12.8</b></td><td><b class="c-online">3.0</b></td></tr>
+          <tr><td>OnlineHMR</td><td><span class="v">&#10003;</span></td><td><span class="x">&#10007;</span></td><td><span class="v">&#10003;</span></td><td><u class="c-online">97.4</u></td><td>314.9</td><td>2.2</td><td>89.1</td><td>21.3</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr class="ours"><td><b>StreaMo (Ours)</b></td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><span class="v">&#10003;</span></td><td><b class="c-online">86.5</b></td><td><b class="c-online">234.2</b></td><td><b class="c-online">2.0</b></td><td>38.9</td><td>11.5</td><td><u class="c-online">93.1</u></td><td><u class="c-online">158.6</u></td><td><u class="c-online">3.2</u></td><td>45.9</td><td>11.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <img class="paper-figure" src="static/images/qualitative_emdb2.jpg" alt="Human3R, StreaMo, and the ground truth on an EMDB-2 sequence, each in its own reconstructed scene" width="2000" height="511" loading="lazy">
+    <p class="figure-caption"><strong>Qualitative comparison on EMDB-2.</strong> Each method is shown in its own
+      reconstructed scene without alignment to the ground truth.</p>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Global Human Trajectories</h2>
+    <div class="content has-text-centered section-intro">
+      <p>On EMDB-2, the global trajectory of StreaMo follows the ground truth more closely than those of OnlineHMR and
+        Human3R after world alignment.</p>
+    </div>
+    <img class="paper-figure traj-figure" src="static/images/human_trajectories.jpg" alt="Top-down trajectories of StreaMo, OnlineHMR, and Human3R next to the ground truth on three EMDB-2 sequences" width="2000" height="1779" loading="lazy">
+    <p class="figure-caption has-text-centered">Top-down view. Axes in meters.</p>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Camera-Coordinate Human Mesh Recovery</h2>
+    <div class="content has-text-centered section-intro">
+      <p>We evaluate the body pose and shape in camera coordinates on EMDB-1 and RICH. Among the online methods, StreaMo
+        achieves the best PA-MPJPE on both datasets.</p>
+    </div>
+    <p class="table-caption">
+      Errors in mm, Accel in m/s<sup>2</sup>. <strong>Bold</strong> and <u>underlined</u>: best and second best within each
+      category.
+    </p>
+    <div class="table-wrap">
+      <table class="result-table tab-camera">
+        <thead>
+          <tr>
+            <th rowspan="2" class="name br">Methods</th>
+            <th colspan="4" class="group br">EMDB-1 (24)</th>
+            <th colspan="4" class="group">RICH (24)</th>
+          </tr>
+          <tr>
+            <th>PA-MPJPE&darr;</th><th>MPJPE&darr;</th><th>PVE&darr;</th><th class="br">Accel&darr;</th>
+            <th>PA-MPJPE&darr;</th><th>MPJPE&darr;</th><th>PVE&darr;</th><th>Accel&darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><td colspan="9" class="c-offline"><i>Offline</i></td></tr>
+          <tr><td>TRAM</td><td>45.7</td><td>74.4</td><td>86.6</td><td><u class="c-offline">4.9</u></td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>GVHMR</td><td>44.5</td><td>74.2</td><td>85.9</td><td>&ndash;</td><td>39.5</td><td>66.0</td><td>74.4</td><td><b class="c-offline">4.1</b></td></tr>
+          <tr><td>GENMO</td><td>42.5</td><td>73.0</td><td>84.8</td><td><b class="c-offline">3.8</b></td><td>39.1</td><td>66.8</td><td>75.4</td><td><b class="c-offline">4.1</b></td></tr>
+          <tr><td>PromptHMR-Vid</td><td><b class="c-offline">40.1</b></td><td><u class="c-offline">68.1</u></td><td><u class="c-offline">79.2</u></td><td>&ndash;</td><td><u class="c-offline">37.0</u></td><td><u class="c-offline">57.4</u></td><td><u class="c-offline">65.8</u></td><td>&ndash;</td></tr>
+          <tr><td>DuoMo</td><td><u class="c-offline">41.8</u></td><td><b class="c-offline">67.1</b></td><td><b class="c-offline">78.2</b></td><td>&ndash;</td><td><b class="c-offline">34.8</b></td><td><b class="c-offline">51.4</b></td><td><b class="c-offline">58.9</b></td><td>&ndash;</td></tr>
+          <tr><td>UniSH</td><td>86.6</td><td>112.9</td><td>140.0</td><td>&ndash;</td><td>50.0</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr><td>SHOW</td><td>45.8</td><td>75.7</td><td>88.8</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr class="grp"><td colspan="9" class="c-online"><i>Online</i></td></tr>
+          <tr><td>WHAM</td><td>52.0</td><td>81.6</td><td>96.9</td><td><b class="c-online">5.3</b></td><td>44.3</td><td>80.0</td><td>91.2</td><td><b class="c-online">5.3</b></td></tr>
+          <tr><td>OnlineHMR</td><td>49.4</td><td>80.7</td><td>93.7</td><td>9.2</td><td><u class="c-online">44.0</u></td><td>86.1</td><td>95.6</td><td>6.7</td></tr>
+          <tr><td>Human3R</td><td><u class="c-online">48.5</u></td><td><b class="c-online">73.9</b></td><td><b class="c-online">86.0</b></td><td>&ndash;</td><td>47.6</td><td><u class="c-online">71.1</u></td><td><u class="c-online">79.9</u></td><td>15.5</td></tr>
+          <tr class="ours"><td><b>StreaMo (Ours)</b></td><td><b class="c-online">43.1</b></td><td><u class="c-online">74.7</u></td><td><u class="c-online">86.2</u></td><td><u class="c-online">6.7</u></td><td><b class="c-online">40.8</b></td><td><b class="c-online">60.9</b></td><td><b class="c-online">69.2</b></td><td><u class="c-online">6.0</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <img class="paper-figure" src="static/images/mesh_projection.jpg" alt="Bodies of Human3R, OnlineHMR, and StreaMo projected onto frames of three EMDB-2 sequences" width="2000" height="904" loading="lazy">
+    <p class="figure-caption"><strong>Human mesh projection</strong> on EMDB-2 sequences.</p>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Slow-Fast Coupling</h2>
+    <div class="content has-text-centered section-intro">
+      <p>The lifted body carries a slow error in its depth scale and fast frame-to-frame noise. The depth alignment corrects
+        the slow error, and the causal refinement module removes the fast noise.</p>
+    </div>
+    <p class="table-caption">
+      Ablation on EMDB-2. MRPE: mean root position error. Errors in mm, Jitter in 10&nbsp;m/s<sup>3</sup>.
+    </p>
+    <div class="table-wrap">
+      <table class="result-table tab-ablation">
+        <thead>
+          <tr>
+            <th rowspan="2" class="name br">Variants</th>
+            <th colspan="2" class="group br">World-Grounded Motion</th>
+            <th class="group br">Placement</th>
+            <th colspan="2" class="group">Physical Plausibility</th>
+          </tr>
+          <tr>
+            <th>WA-MPJPE&darr;</th><th class="br">W-MPJPE&darr;</th><th class="br">MRPE&darr;</th><th>Jitter&darr;</th><th>FS&darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><td colspan="6"><i>w/o Causal Refinement Module</i></td></tr>
+          <tr><td>Lifting</td><td>82.2</td><td>221.9</td><td>348.8</td><td>99.9</td><td>15.4</td></tr>
+          <tr><td>w/ Per-Frame Ratio</td><td>105.4</td><td>253.4</td><td>209.8</td><td>179.9</td><td>23.7</td></tr>
+          <tr><td>w/ Running Median</td><td>83.6</td><td>227.6</td><td>163.7</td><td>98.3</td><td>15.2</td></tr>
+          <tr><td>w/ Sequence Median (Offline)</td><td>82.8</td><td>225.7</td><td>159.8</td><td>98.3</td><td>15.1</td></tr>
+          <tr class="grp"><td colspan="6"><i>w/ Causal Refinement Module</i></td></tr>
+          <tr><td>Lifting</td><td>85.3</td><td>228.2</td><td>342.5</td><td>38.9</td><td>11.5</td></tr>
+          <tr><td>w/ Per-Frame Ratio</td><td>105.1</td><td>266.2</td><td>211.0</td><td>45.1</td><td>13.6</td></tr>
+          <tr class="ours"><td><b>w/ Running Median (StreaMo)</b></td><td>86.5</td><td>234.2</td><td>165.6</td><td>38.9</td><td>11.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="columns figure-pair">
+      <div class="column">
+        <img class="paper-figure" src="static/images/depth_alignment.jpg" alt="Human3R, StreaMo without depth alignment, and StreaMo with depth alignment on an EMDB-2 sequence" width="1400" height="1171" loading="lazy">
+        <p class="figure-caption"><strong>With and without the depth alignment</strong> on an <span class="nowrap">EMDB-2</span>
+          sequence, with Human3R for reference.</p>
+      </div>
+      <div class="column">
+        <img class="paper-figure" src="static/images/refinement.jpg" alt="StreaMo without and with the causal refinement module next to the ground truth on an EMDB-2 sequence" width="1400" height="1241" loading="lazy">
+        <p class="figure-caption"><strong>With and without the causal refinement module</strong> on an
+          <span class="nowrap">EMDB-2</span> sequence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Runtime Efficiency</h2>
+    <div class="content has-text-centered section-intro">
+      <p>Measured end-to-end on one NVIDIA RTX 5090 GPU, StreaMo runs at 5.5 FPS, on par with Human3R and WHAM, and is
+        more accurate than both.</p>
+    </div>
+    <div class="columns is-vcentered runtime-columns">
+      <div class="column is-6">
+        <img class="paper-figure runtime-figure" src="static/images/runtime_efficiency.jpg" alt="End-to-end runtime in frames per second against WA-MPJPE on EMDB-2 for StreaMo and other methods" width="1200" height="1441" loading="lazy">
+      </div>
+      <div class="column is-6">
+        <p class="table-caption">Time per frame of each module of StreaMo (s). CUT3R runs in parallel with the human branch.</p>
+        <div class="table-wrap">
+          <table class="result-table tab-runtime">
+            <thead>
+              <tr><th class="name br">Modules</th><th>StreaMo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Image Reading</td><td>0.007</td></tr>
+              <tr><td>YOLOv8 + ByteTrack (Tracking)</td><td>0.012</td></tr>
+              <tr><td>ViTPose (2D Keypoint)</td><td>0.023</td></tr>
+              <tr><td>PromptHMR Encoder (Human Features)</td><td>0.061</td></tr>
+              <tr><td>CUT3R w/ ReCal3R (Camera &amp; Scene)</td><td>0.038</td></tr>
+              <tr><td>Causal Regression Module (HMR)</td><td>0.008</td></tr>
+              <tr><td>Depth Alignment &amp; Causal Refinement</td><td>0.010</td></tr>
+              <tr><td>LOD6 &rarr; SMPL-X (Mesh)</td><td>0.021</td></tr>
+              <tr><td>Other</td><td>0.002</td></tr>
+              <tr class="sum"><td><b>Total (s)</b></td><td>0.182</td></tr>
+              <tr><td><b>FPS</b></td><td>5.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Related Work</h2>
+    <div class="content related-list">
+      <ul>
+        <li><a href="https://cut3r.github.io/" target="_blank" rel="noopener noreferrer">CUT3R: Continuous 3D Perception Model with Persistent State</a></li>
+        <li><a href="https://arxiv.org/abs/2607.05356" target="_blank" rel="noopener noreferrer">ReCal3R: Reliability-Calibrated Learning Rates for Streaming 3D Reconstruction</a></li>
+        <li><a href="https://yufu-wang.github.io/phmr-page/" target="_blank" rel="noopener noreferrer">PromptHMR: Promptable Human Mesh Recovery</a></li>
+        <li><a href="https://yufu-wang.github.io/duomo/" target="_blank" rel="noopener noreferrer">DuoMo: Dual Motion Diffusion for World-Space Human Reconstruction</a></li>
+        <li><a href="https://tsukasane.github.io/Video-OnlineHMR/" target="_blank" rel="noopener noreferrer">OnlineHMR: Video-based Online World-Grounded Human Mesh Recovery</a></li>
+        <li><a href="https://fanegg.github.io/Human3R/" target="_blank" rel="noopener noreferrer">Human3R: Everyone Everywhere All at Once</a></li>
+        <li><a href="https://surtantheta.github.io/UniCon3R/" target="_blank" rel="noopener noreferrer">UniCon3R: Unified Contact-aware 4D Human-Scene Reconstruction from Monocular Video</a></li>
+        <li><a href="https://yufu-wang.github.io/tram4d/" target="_blank" rel="noopener noreferrer">TRAM: Global Trajectory and Motion of 3D Humans from in-the-wild Videos</a></li>
+        <li><a href="https://wham.is.tue.mpg.de/" target="_blank" rel="noopener noreferrer">WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion</a></li>
+        <li><a href="https://zju3dv.github.io/gvhmr/" target="_blank" rel="noopener noreferrer">World-Grounded Human Motion Recovery via Gravity-View Coordinates</a></li>
+        <li><a href="https://arxiv.org/abs/2501.02158" target="_blank" rel="noopener noreferrer">Joint Optimization for 4D Human-Scene Reconstruction in the Wild</a></li>
+        <li><a href="https://bedlam.is.tue.mpg.de/" target="_blank" rel="noopener noreferrer">BEDLAM: A Synthetic Dataset of Bodies Exhibiting Detailed Lifelike Animated Motion</a></li>
+        <li><a href="https://eth-ait.github.io/emdb/" target="_blank" rel="noopener noreferrer">EMDB: The Electromagnetic Database of Global 3D Human Pose and Shape in the Wild</a></li>
+        <li><a href="https://rich.is.tue.mpg.de/" target="_blank" rel="noopener noreferrer">Capturing and Inferring Dense Full-Body Human-Scene Contact</a></li>
+        <li><a href="https://virtualhumans.mpi-inf.mpg.de/3DPW/" target="_blank" rel="noopener noreferrer">Recovering Accurate 3D Human Pose in The Wild Using IMUs and a Moving Camera</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section boxed">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Acknowledgements</h2>
+    <div class="content has-text-centered">
+      <p>We thank the authors of <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>
+        for the website template. The 3D visualizations on this page are rendered thanks to
+        <a href="https://github.com/viser-project/viser" target="_blank" rel="noopener noreferrer">Viser</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        This website is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template and
+        is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons
+        Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script src="static/js/viser_compare.js?v=20261211b" defer></script>
+<script src="static/js/vs_gt.js?v=20261210b" defer></script>
+
+</body>
+</html>
